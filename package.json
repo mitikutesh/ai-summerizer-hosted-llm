@@ -1,0 +1,51 @@
+{
+  "name": "ai-article-summarizer",
+  "version": "1.0.0",
+  "description": "AI-powered article summarizer with .NET backend and React frontend",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "docker-compose up --build",
+    "dev:backend": "docker-compose up --build backend ollama",
+    "dev:frontend": "docker-compose up --build frontend",
+    "build": "docker-compose build",
+    "build:backend": "docker-compose build backend",
+    "build:frontend": "docker-compose build frontend",
+    "start": "docker-compose up",
+    "stop": "docker-compose down",
+    "clean": "docker-compose down -v --remove-orphans",
+    "logs": "docker-compose logs -f",
+    "logs:backend": "docker-compose logs -f backend",
+    "logs:frontend": "docker-compose logs -f frontend",
+    "logs:ollama": "docker-compose logs -f ollama",
+    "setup": "docker-compose up -d ollama && sleep 30 && docker exec -it ai-ollama ollama pull llama3.2:3b",
+    "health": "curl http://localhost:5000/api/ai/health",
+    "test:api": "curl -X POST http://localhost:5000/api/ai/chat -H 'Content-Type: application/json' -d '{\"message\": \"Hello\"}'"
+  },
+  "keywords": [
+    "ai",
+    "article-summarizer",
+    "dotnet",
+    "react",
+    "ollama",
+    "llm",
+    "monorepo"
+  ],
+  "author": "AI Project Team",
+  "license": "MIT",
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/ai-article-summarizer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/ai-article-summarizer/issues"
+  },
+  "homepage": "https://github.com/your-org/ai-article-summarizer#readme"
+}

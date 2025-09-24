@@ -1,201 +1,218 @@
-# AI Article Summarizer - Microsoft.Extensions.AI Demo
+# AI Article Summarizer - Monorepo
 
-This project demonstrates how to correctly build AI features in .NET using Microsoft.Extensions.AI patterns, following the best practices outlined in the [Roxeem article](https://roxeem.com/2025/09/08/how-to-correctly-build-ai-features-in-dotnet/) and [Milan Jovanović's article](https://www.milanjovanovic.tech/blog/working-with-llms-in-dotnet-using-microsoft-extensions-ai). The application features both an **Article Summarizer** and a **Chat Interface**, showcasing structured AI responses and real-time streaming.
+A full-stack AI application built with .NET backend and React frontend, featuring article summarization and chat functionality using Ollama LLM.
 
-## 🏗️ Architecture
+## 🏗️ Monorepo Structure
 
-The project follows a layered architecture with proper abstractions:
+```
+AI/
+├── packages/
+│   ├── backend/           # .NET Web API
+│   │   ├── Controllers/
+│   │   ├── Models/
+│   │   ├── AIProject.csproj
+│   │   ├── ConceptualExample.cs
+│   │   ├── OllamaChatClient.cs
+│   │   ├── Dockerfile
+│   │   └── appsettings.json
+│   └── frontend/          # React Application
+│       ├── src/
+│       ├── public/
+│       ├── package.json
+│       └── Dockerfile
+├── docker-compose.yml     # Orchestrates all services
+└── README.md
+```
 
-- **Application Layer**: Business logic and user interaction (`ConceptualExample`)
-- **Service Layer**: AI service abstractions (`IAIService`, `AIService`)
-- **Middleware Layer**: Composable pipeline (`TelemetryMiddleware`, `CachingMiddleware`)
-- **Provider Layer**: Microsoft.Extensions.AI abstractions (`IChatClient`)
-- **Model Layer**: Mock implementation for demonstration
+## 🚀 Quick Start
 
-## 🚀 Features
+### Prerequisites
+- Docker and Docker Compose
+- Git
 
-### ✅ Article Summarization
-- **Structured Output**: JSON-formatted summaries with metadata
-- **Customizable Options**: Configurable summary length, key points, tags
-- **File Upload Support**: Process text files directly
-- **Rich Metadata**: Title, category, reading time, key points, tags
+### Running the Application
 
-### ✅ Core Abstractions
-- **IChatClient**: Provider-agnostic chat completion
-- **IAIService**: High-level AI service abstraction
-- **ChatMessage/ChatResponse**: Standard message structures
-- **ArticleSummary**: Structured response model
-
-### ✅ Middleware Pipeline
-- **TelemetryMiddleware**: Observability and performance tracking
-- **CachingMiddleware**: Response caching to reduce costs
-- **Composable Design**: Easy to add/remove middleware components
-
-### ✅ Streaming Support
-- **Real-time Responses**: Stream tokens as they're generated
-- **Better UX**: Perceived performance improvements
-- **Async Enumerables**: Efficient memory usage
-
-### ✅ Production Ready
-- **Dependency Injection**: Proper service registration
-- **Configuration**: Environment-based settings
-- **Logging**: Comprehensive logging throughout
-- **Error Handling**: Graceful error management
-- **Thread Safety**: Concurrent operation support
-
-## 🛠️ Setup
-
-1. **Install Dependencies**:
+1. **Clone the repository**
    ```bash
-   dotnet restore
+   git clone <repository-url>
+   cd AI
    ```
 
-2. **Configure API Keys**:
-   Edit `appsettings.json` and add your OpenAI API key:
-   ```json
-   {
-     "OpenAI": {
-       "ApiKey": "your-openai-api-key-here",
-       "ModelId": "gpt-3.5-turbo"
-     }
-   }
-   ```
-
-3. **Run the Demo**:
+2. **Start all services**
    ```bash
-   dotnet run
+   docker-compose up --build
    ```
 
-## 📋 Demo Scenarios
+3. **Access the application**
+   - **Frontend**: http://localhost:3000
+   - **Backend API**: http://localhost:5000
+   - **Ollama**: http://localhost:11434
 
-## 📡 API Endpoints
+## 📦 Packages
+
+### Backend (`packages/backend/`)
+- **Technology**: .NET 8 Web API
+- **Features**: 
+  - Article summarization with structured JSON responses
+  - Chat interface with streaming support
+  - File upload for article processing
+  - Ollama LLM integration
+- **API Endpoints**:
+  - `POST /api/ai/chat` - Complete chat response
+  - `POST /api/ai/chat/stream` - Streaming chat response
+  - `POST /api/ai/summarize` - Article summarization
+  - `POST /api/ai/summarize/file` - File upload summarization
+  - `GET /api/ai/health` - Health check
+
+### Frontend (`packages/frontend/`)
+- **Technology**: React 18 with TypeScript
+- **Features**:
+  - Dual-mode interface (Article Summarizer + Chat)
+  - Real-time streaming responses
+  - File upload with preview
+  - Responsive design
+- **Components**:
+  - `ArticleSummarizer` - Article processing interface
+  - `ChatInterface` - Real-time chat
+  - `Header` - Mode switcher
+
+## 🐳 Docker Services
+
+### Ollama Service
+- **Image**: `ollama/ollama:latest`
+- **Port**: 11434
+- **Model**: `llama3.2:3b`
+- **Purpose**: Local LLM inference
+
+### Backend Service
+- **Build**: `packages/backend/Dockerfile`
+- **Port**: 5000 → 8080
+- **Environment**: Development
+- **Dependencies**: Ollama
+
+### Frontend Service
+- **Build**: `packages/frontend/Dockerfile`
+- **Port**: 3000 → 80
+- **Environment**: Production build served by Nginx
+- **Dependencies**: Backend
+
+## 🛠️ Development
+
+### Backend Development
+```bash
+cd packages/backend
+dotnet run
+```
+
+### Frontend Development
+```bash
+cd packages/frontend
+npm install
+npm start
+```
+
+### Building Individual Services
+```bash
+# Backend only
+docker-compose build backend
+
+# Frontend only
+docker-compose build frontend
+
+# All services
+docker-compose build
+```
+
+## 📚 Features
 
 ### Article Summarization
-- `POST /api/ai/summarize` - Summarize article from text input with structured JSON response
-- `POST /api/ai/summarize/file` - Upload and summarize a file (supports .txt, .md, .doc, .docx)
-- `GET /api/ai/health` - Health check endpoint
+- **Structured Output**: JSON with title, summary, tags, key points
+- **Customizable Options**: Summary length, key points count, metadata
+- **File Upload**: Support for text file uploads
+- **Rich Metadata**: Reading time, category, tags
 
-### Chat Endpoints
-- `POST /api/ai/chat` - Get complete AI response
-- `POST /api/ai/chat/stream` - Stream AI response in real-time
-
-The application demonstrates multiple scenarios:
-
-1. **Article Summarization**: 
-   - Text input or file upload for article processing
-   - Structured JSON response with title, summary, key points, tags, category, and reading time
-   - Customizable options for summary length and key points count
-   - Based on [Milan Jovanović's patterns](https://www.milanjovanovic.tech/blog/working-with-llms-in-dotnet-using-microsoft-extensions-ai)
-
-2. **Basic AI Response**: Simple question-answer interaction using IChatClient abstraction
-3. **Streaming Response**: Real-time token streaming for better UX
-4. **Middleware Pattern**: Composable middleware pipeline with telemetry and caching
-
-## 🎯 Best Practices Implemented
-
-### ✅ Patterns (Do This)
-- **Target Abstractions**: All code uses `IChatClient` abstraction
-- **Stream for UX**: Real-time responses for user-facing scenarios
-- **Dependency Injection**: Proper service registration and configuration
-- **Stateless Design**: Simple, scalable architecture
-- **Error Handling**: Graceful error management with logging
-
-### ❌ Anti-Patterns (Avoid These)
-- **Hard-coded Providers**: No vendor lock-in
-- **Blocking Calls**: Streaming preferred for interactive UIs
-- **No Error Handling**: Comprehensive error management
+### Chat Interface
+- **Real-time Streaming**: Word-by-word response display
+- **Persistent History**: Message history maintained
+- **Responsive Design**: Works on desktop and mobile
 
 ## 🔧 Configuration
 
 ### Environment Variables
+- `ASPNETCORE_ENVIRONMENT`: Development/Production
+- `Ollama__BaseUrl`: Ollama service URL
+- `Ollama__Model`: LLM model name
+- `REACT_APP_API_URL`: Backend API URL
+
+### Model Configuration
+The application uses `llama3.2:3b` by default. To use a different model:
+1. Update `Ollama__Model` in docker-compose.yml
+2. Pull the new model: `docker exec -it ai-ollama ollama pull <model-name>`
+
+## 📖 API Documentation
+
+### Chat Endpoints
 ```bash
-export OpenAI__ApiKey="your-api-key"
-export OpenAI__ModelId="gpt-4"
+# Complete response
+curl -X POST http://localhost:5000/api/ai/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Hello, how are you?"}'
+
+# Streaming response
+curl -X POST http://localhost:5000/api/ai/chat/stream \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Hello, how are you?"}'
 ```
 
-### appsettings.json
-```json
-{
-  "AIService": {
-    "Provider": "OpenAI",
-    "ModelId": "gpt-3.5-turbo",
-    "MaxTokens": 1000,
-    "Temperature": 0.7
-  },
-  "OpenAI": {
-    "ApiKey": "your-key",
-    "ModelId": "gpt-3.5-turbo"
-  }
-}
+### Summarization Endpoints
+```bash
+# Text summarization
+curl -X POST http://localhost:5000/api/ai/summarize \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Your article content here", "options": {...}}'
+
+# File upload summarization
+curl -X POST http://localhost:5000/api/ai/summarize/file \
+  -F "file=@article.txt" \
+  -F "options={\"maxSummaryLength\": 150}"
 ```
 
-## 🧪 Testing
+## 🚨 Troubleshooting
 
-The project structure supports easy testing:
+### Common Issues
 
-```csharp
-// Mock IChatClient for unit tests
-var mockChatClient = new Mock<IChatClient>();
-var aiService = new AIService(mockChatClient.Object, ...);
+1. **Ollama Model Not Found**
+   ```bash
+   docker exec -it ai-ollama ollama pull llama3.2:3b
+   ```
 
-// Test business logic without AI calls
-var result = await aiService.GetResponseAsync("test message");
-```
+2. **Port Conflicts**
+   - Backend: Change port 5000 in docker-compose.yml
+   - Frontend: Change port 3000 in docker-compose.yml
+   - Ollama: Change port 11434 in docker-compose.yml
 
-## 📊 Monitoring
+3. **Build Failures**
+   ```bash
+   docker-compose down
+   docker-compose build --no-cache
+   docker-compose up
+   ```
 
-The telemetry middleware provides:
+## 📄 License
 
-- **Activity Tracking**: OpenTelemetry spans for all AI operations
-- **Performance Metrics**: Duration, token count, success rates
-- **Error Tracking**: Comprehensive error logging
-- **Cache Metrics**: Hit/miss ratios for optimization
+This project is licensed under the MIT License.
 
-## 🔄 Extensibility
+## 🤝 Contributing
 
-### Adding New Providers
-```csharp
-services.AddSingleton<IChatClient>(provider => 
-    new YourCustomChatClient(provider.GetRequiredService<YourConfig>()));
-```
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
 
-### Adding New Middleware
-```csharp
-services.AddSingleton<IChatClient>(provider =>
-{
-    var baseClient = provider.GetRequiredService<IChatClient>();
-    return new YourCustomMiddleware(baseClient, ...);
-});
-```
+## 📞 Support
 
-### Adding New Tools
-```csharp
-var tool = AITool.Create(
-    name: "your_tool",
-    description: "Tool description",
-    parameters: jsonSchema,
-    function: YourFunction);
-```
-
-## 📚 Key Takeaways
-
-1. **Abstraction First**: Always target `IChatClient`/`IEmbeddingGenerator`
-2. **Middleware Composition**: Use pipeline patterns for cross-cutting concerns
-3. **Streaming for UX**: Prefer streaming APIs for user-facing scenarios
-4. **Secure Function Calling**: Always validate with JSON Schema
-5. **Observability**: Instrument everything with OpenTelemetry
-6. **Stateless Design**: Start simple, add state only when needed
-7. **Strategic Caching**: Reduce costs while maintaining performance
-8. **Continuous Evaluation**: Test and monitor AI responses
-
-## 🔗 References
-
-- [Microsoft.Extensions.AI Documentation](https://docs.microsoft.com/en-us/dotnet/ai/)
-- [Roxeem Article: How to Correctly Build AI Features in .NET](https://roxeem.com/2025/09/08/how-to-correctly-build-ai-features-in-dotnet/)
-- [OpenAI API Documentation](https://platform.openai.com/docs)
-- [OpenTelemetry .NET](https://opentelemetry.io/docs/instrumentation/net/)
-
----
-## 📜 License
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details. 
-Author: [Mitiku Geleta] (https://github.com/mitikutesh)
+For issues and questions:
+- Create an issue in the repository
+- Check the troubleshooting section
+- Review the API documentation

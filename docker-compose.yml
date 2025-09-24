@@ -20,8 +20,8 @@ services:
   # .NET Backend API
   backend:
     build:
-      context: .
-      dockerfile: Dockerfile.backend
+      context: ./packages/backend
+      dockerfile: Dockerfile
     container_name: ai-backend
     ports:
       - "5000:8080"
@@ -34,12 +34,12 @@ services:
       - ollama
     restart: unless-stopped
     volumes:
-      - ./appsettings.json:/app/appsettings.json:ro
+      - ./packages/backend/appsettings.json:/app/appsettings.json:ro
 
   # React Frontend
   frontend:
     build:
-      context: ./frontend
+      context: ./packages/frontend
       dockerfile: Dockerfile
     container_name: ai-frontend
     ports:
